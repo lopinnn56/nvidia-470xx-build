@@ -1,0 +1,6 @@
+cache/
+out/
+src/
+pkg/
+*.pkg.tar.zst
+NVIDIA-Linux-x86_64-*.run

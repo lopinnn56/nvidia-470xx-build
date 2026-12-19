@@ -36,7 +36,7 @@ sudo pacman -U nouveau-fw-340.108-1-any.pkg.tar.zst
 sudo mkinitcpio -P
 ```
 
-已有的 `/etc/mkinitcpio.conf` 里 `MODULES=(nouveau)`，不用再动。重启后在 SDDM 选 Niri。
+已有的 `/etc/mkinitcpio.conf` 里 `MODULES=(nouveau)`，不用再动。`mkinitcpio -P` 只是把这个 early-KMS 配置重新生成一遍，让两个内核的 initramfs 都带上 nouveau 模块；**G96 的固件不需要进 initramfs**，它是驱动初始化后从 `/usr/lib/firmware/nouveau/` 按需加载的。重启后在 SDDM 选 Niri。
 
 ### 别的机器（470xx 支持的 Fermi 及更新卡）
 

@@ -24,7 +24,7 @@ source=(
   "NVIDIA-Linux-x86_64-340.108.sha256"
   "NVIDIA-Linux-x86_64-325.15.sha256"
 
-  "envytools-extractor"
+  "envytools-extractor"::"git+https://github.com/envytools/firmware/"
 )
 
 sha256sums=(

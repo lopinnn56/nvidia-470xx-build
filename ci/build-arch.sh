@@ -8,7 +8,7 @@ export LC_ALL=C
 # --- Toolchain and kernel headers -------------------------------------------
 pacman -Sy --noconfirm archlinux-keyring
 pacman -Syu --noconfirm --needed \
-    base-devel libarchive util-linux curl zstd \
+    base-devel libarchive util-linux curl zstd kmod \
     linux-headers linux-zen-headers
 
 id builder >/dev/null 2>&1 || useradd -m builder
@@ -56,26 +56,38 @@ for KVER in $(ls /usr/lib/modules); do
     done < <(find "$BUILD_DIR" -maxdepth 2 -type f -name '*.ko' -print0)
 done
 
-# --- 3. Package the prebuilt modules ----------------------------------------
-cat > /home/builder/prebuilt/PKGBUILD <<'EOF'
+# --- 3. Verify the built modules --------------------------------------------
+echo "==> Verifying module vermagic"
+for KVER in $(ls /home/builder/stage); do
+    for m in nvidia nvidia-uvm nvidia-modeset nvidia-drm nvidia-peermem; do
+        f="/home/builder/stage/$KVER/$m.ko.zst"
+        [ -f "$f" ] || { echo "ERROR: missing module $f"; exit 1; }
+        echo "$KVER $m: $(modinfo -F vermagic "$f")"
+    done
+done
+
+# --- 4. Package the prebuilt modules ----------------------------------------
+cat > /home/builder/prebuilt/PKGBUILD <<EOF
 pkgname=nvidia-470xx-prebuilt
 pkgver=470.256.02
-pkgrel=1
+pkgrel=1.$(date -u +%Y%m%d)
 pkgdesc="Prebuilt NVIDIA 470xx kernel modules for Arch Linux (built on GitHub Actions)"
 arch=('x86_64')
 url="https://www.nvidia.com/"
 license=('custom')
-depends=('nvidia-470xx-utils')
+depends=('nvidia-470xx-utils=470.256.02')
 conflicts=('nvidia-470xx-dkms')
 provides=('nvidia-470xx-modules')
 options=('!strip')
 package() {
   local kver
-  for kver in $(ls /home/builder/stage); do
-    install -d "$pkgdir/usr/lib/modules/$kver/kernel/drivers/video"
-    install -m644 "/home/builder/stage/$kver"/*.ko.zst \
-        "$pkgdir/usr/lib/modules/$kver/kernel/drivers/video/"
+  for kver in \$(ls /home/builder/stage); do
+    install -d "\$pkgdir/usr/lib/modules/\$kver/kernel/drivers/video"
+    install -m644 "/home/builder/stage/\$kver"/*.ko.zst \\
+        "\$pkgdir/usr/lib/modules/\$kver/kernel/drivers/video/"
   done
+  install -d "\$pkgdir/usr/share/doc/nvidia-470xx-prebuilt"
+  ls /home/builder/stage > "\$pkgdir/usr/share/doc/nvidia-470xx-prebuilt/kernels"
 }
 EOF
 

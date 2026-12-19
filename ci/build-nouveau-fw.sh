@@ -6,7 +6,7 @@ set -euxo pipefail
 export LC_ALL=C
 
 pacman -Sy --noconfirm archlinux-keyring || true
-pacman -Syu --noconfirm --needed base-devel python3 util-linux
+pacman -Syu --noconfirm --needed base-devel python3 util-linux git
 
 id builder >/dev/null 2>&1 || useradd -m builder
 rm -rf /home/builder/src
